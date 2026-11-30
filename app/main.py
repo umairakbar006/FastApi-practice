@@ -4,7 +4,6 @@ from random import randrange
 import psycopg2
 from psycopg2.extras import RealDictCursor
 import time 
-
 from sqlalchemy.orm import Session
 
 from . import models
@@ -38,64 +37,74 @@ def check_posts(db: Session= Depends(get_db)):
     return {"Status": "Successfull"}
 
 @app.get("/allposts")
-def get_posts():
+def get_posts(db: Session= Depends(get_db)):
     try:
-      cursor.execute("""SELECT * FROM posts""")
+      '''cursor.execute("""SELECT * FROM posts""")
       posts= cursor.fetchall()
-      return {"data": posts}
+      return {"data": posts}'''
+      posts= db.query(models.Post).all()
+      return posts
     except Exception as e:
         conn.rollback()
         raise HTTPException(status_code= status.HTTP_500_INTERNAL_SERVER_ERROR, detail= f'Error found: {e}')
-    finally: 
-        conn.close()
         
 # New Post
+
 @app.post("/post")
-def createposts(new_post: Post):
+def createposts(new_post: Post, db: Session= Depends(get_db)):
     try:
-        cursor.execute("""INSERT INTO posts (content) VALUES (%s) RETURNING * """, (new_post.content,))
+        '''cursor.execute("""INSERT INTO posts (content) VALUES (%s) RETURNING * """, (new_post.content,))
         added_post= cursor.fetchall()
         conn.commit()
-        return {"data": added_post}
+        return {"data": added_post}'''
+        
+        created_post= models.Post(**new_post.model_dump())
+        db.add(created_post)
+        db.commit()
+        db.refresh(created_post)
+        return created_post
+    
     except Exception as e:
             conn.rollback()
             raise HTTPException(status_code= status.HTTP_500_INTERNAL_SERVER_ERROR, detail= f'Error found: {e}') 
+        
+# Search a specific post
 
 @app.get("/posts/{id}")
-def get_post(id: int):
-    cursor = conn.cursor()
+def get_post(id: int, db: Session= Depends(get_db)):
     try:
-     cursor.execute(''' SELECT * FROM posts WHERE id = %s ''', (id,))
-     specific_post = cursor.fetchone()
+     specified_post= db.query(models.Post).filter(models.Post.id==id).first()
+     
     except Exception as e:
-        conn.rollback()
         raise HTTPException(status_code= status.HTTP_500_INTERNAL_SERVER_ERROR, detail= f'ERROR FOUND: {e}')
-    return {"data": specific_post}
+    return {"data": specified_post}
 
 #Delete Operation 
 @app.delete("/posts/{id}", status_code= status.HTTP_204_NO_CONTENT)
-def deletepost(id: int):
-    cursor = conn.cursor()
+def deletepost(id: int, db: Session= Depends(get_db)):
     try:
-        cursor.execute(''' DELETE FROM posts WHERE id = %s ''', (id,))
-        deleted_count = cursor.rowcount
-        if deleted_count == 0:
-            conn.rollback()
+        post_query= db.query(models.Post).filter(models.Post.id== id)
+        if post_query.first() is None:
             raise HTTPException (status_code= status.HTTP_404_NOT_FOUND, detail= f'Post wil {id} is not found')
-        conn.commit()
+        post_query.delete(synchronize_session=False)
+        db.commit()
         return Response (status_code= status.HTTP_204_NO_CONTENT)
     except Exception as e:
-        conn.rollback()
         raise HTTPException (status_code= status.HTTP_500_INTERNAL_SERVER_ERROR, detail= f'Error found: {e}')    
 
+#Update Post
+
 @app.put("/posts/{id}")
-def update_post(id: int, updated_post: Post):
-    cursor = conn.cursor()
+def update_post(id: int, updated_post: Post, db: Session= Depends(get_db)):
     try:
-      cursor.execute('''UPDATE posts SET title= %s, content = %s WHERE id = %s RETURNING *''', (updated_post. title,updated_post.content, id))
-      conn.commit()
-      post_updated=cursor.fetchone()
-      return {"data": post_updated} 
+      query= db.query(models.Post).filter(models.Post.id==id)
+      if query.first() is None:
+          raise HTTPException (status_code= status.HTTP_404_NOT_FOUND, detail= f'Post wil {id} is not found')
+      query.update(updated_post.model_dump(), synchronize_session = False)
+      db.commit()
+      return query
+      
+          
     except Exception as e:
         conn.rollback()
         raise HTTPException(status_code= status.HTTP_500_INTERNAL_SERVER_ERROR, detail= f'Error found: {e}') 
