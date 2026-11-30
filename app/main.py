@@ -1,12 +1,10 @@
 from fastapi import  FastAPI, HTTPException, status, Response, Depends
-from pydantic import BaseModel
 from random import randrange
 import psycopg2
 from psycopg2.extras import RealDictCursor
 import time 
 from sqlalchemy.orm import Session
-
-from . import models
+from . import models, schemas
 from .database import  get_db, engine
 
 models.Base.metadata.create_all(bind=engine)
@@ -15,9 +13,7 @@ models.Base.metadata.create_all(bind=engine)
 
 app = FastAPI()
 
-class Post (BaseModel):
-    title: str
-    content: str
+
 while True:
     try:
         conn = psycopg2.connect(host = 'localhost', password = 'umair1122', user = 'postgres', dbname = 'postgres', cursor_factory = RealDictCursor )
@@ -50,8 +46,8 @@ def get_posts(db: Session= Depends(get_db)):
         
 # New Post
 
-@app.post("/post")
-def createposts(new_post: Post, db: Session= Depends(get_db)):
+@app.post("/createpost")
+def createposts(new_post: schemas.PostCreate, db: Session= Depends(get_db)):
     try:
         '''cursor.execute("""INSERT INTO posts (content) VALUES (%s) RETURNING * """, (new_post.content,))
         added_post= cursor.fetchall()
@@ -95,7 +91,7 @@ def deletepost(id: int, db: Session= Depends(get_db)):
 #Update Post
 
 @app.put("/posts/{id}")
-def update_post(id: int, updated_post: Post, db: Session= Depends(get_db)):
+def update_post(id: int, updated_post: schemas.PostCreate, db: Session= Depends(get_db)):
     try:
       query= db.query(models.Post).filter(models.Post.id==id)
       if query.first() is None:
