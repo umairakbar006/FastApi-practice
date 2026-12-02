@@ -119,3 +119,19 @@ def get_user(id: int, db: Session = Depends(get_db)):
     return user
 
 
+# Delete a specific user
+
+@app.delete("/users/{id}")
+def delete_user(id:id, db: Session = Depends(get_db)):
+  try:
+     query = db.query(models.User).filter(models.User.id== id)
+     if query.first() is None:
+         raise HTTPException (status_code= status.HTTP_404_NOT_FOUND, detail= f'Post with id = {id} is not found')
+     query.delete(synchronize_session= False)
+     db.commit()
+     return Response(status_code=status.HTTP_204_NO_CONTENT)
+  except Exception as e:
+      raise HTTPException(status_code= status.HTTP_500_INTERNAL_SERVER_ERROR, detail= e)
+  
+  
+ 
