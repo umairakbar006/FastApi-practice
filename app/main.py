@@ -83,8 +83,10 @@ def update_post(id: int, updated_post: schemas.PostCreate, db: Session= Depends(
     except Exception as e:
         raise HTTPException(status_code= status.HTTP_500_INTERNAL_SERVER_ERROR, detail= f'Error found: {e}') 
     
-    
-    
+
+# Create a new user    
+
+
 @app.post("/users", status_code= status.HTTP_201_CREATED, response_model= schemas.UserOut)
 def create_user(user: schemas.Usercreate,db: Session= Depends(get_db)):
     hashed_password= pwd_context.hash(user.password)
@@ -95,6 +97,18 @@ def create_user(user: schemas.Usercreate,db: Session= Depends(get_db)):
     db.refresh(created_user)
     return created_user
 
+# Get all users
+
+@app.get ("/users/all")
+def get_allUsers(db: Session = Depends(get_db)):
+    try:
+     all_users = db.query(models.User).all()
+     return all_users
+    except Exception as e:
+        raise HTTPException(status_code= status.HTTP_500_INTERNAL_SERVER_ERROR, detail= e)
+        
+    
+
 # Retreive a specific user
 
 @app.get ("/users/{id}")
@@ -103,4 +117,5 @@ def get_user(id: int, db: Session = Depends(get_db)):
     if not user:
        raise HTTPException(status_code= status.HTTP_500_INTERNAL_SERVER_ERROR, detail = f'User with id = {id} is not found')
     return user
-    
+
+
