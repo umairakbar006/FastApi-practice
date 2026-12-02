@@ -1,6 +1,4 @@
 from fastapi import  FastAPI, HTTPException, status, Response, Depends
-import psycopg2
-from psycopg2.extras import RealDictCursor
 import time 
 from sqlalchemy.orm import Session
 from . import models, schemas
@@ -12,16 +10,6 @@ models.Base.metadata.create_all(bind=engine)
 
 app = FastAPI()
 
-
-while True:
-    try:
-        conn = psycopg2.connect(host = 'localhost', password = 'umair1122', user = 'postgres', dbname = 'postgres', cursor_factory = RealDictCursor )
-        cursor = conn.cursor()
-        print ('Conncetion successful')
-        break
-    except Exception as error:
-        print ('Connectin to database failed', error)
-        time.sleep(3)  
 
 @app.get("/")
 def read_root():
