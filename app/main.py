@@ -22,25 +22,16 @@ def check_posts(db: Session= Depends(get_db)):
 @app.get("/allposts")
 def get_posts(db: Session= Depends(get_db)):
     try:
-      '''cursor.execute("""SELECT * FROM posts""")
-      posts= cursor.fetchall()
-      return {"data": posts}'''
       posts= db.query(models.Post).all()
       return posts
     except Exception as e:
-        conn.rollback()
         raise HTTPException(status_code= status.HTTP_500_INTERNAL_SERVER_ERROR, detail= f'Error found: {e}')
         
 # New Post
 
 @app.post("/createpost")
 def createposts(new_post: schemas.PostCreate, db: Session= Depends(get_db)):
-    try:
-        '''cursor.execute("""INSERT INTO posts (content) VALUES (%s) RETURNING * """, (new_post.content,))
-        added_post= cursor.fetchall()
-        conn.commit()
-        return {"data": added_post}'''
-        
+    try:     
         created_post= models.Post(**new_post.model_dump())
         db.add(created_post)
         db.commit()
@@ -48,7 +39,6 @@ def createposts(new_post: schemas.PostCreate, db: Session= Depends(get_db)):
         return created_post
     
     except Exception as e:
-            conn.rollback()
             raise HTTPException(status_code= status.HTTP_500_INTERNAL_SERVER_ERROR, detail= f'Error found: {e}') 
         
 # Search a specific post
@@ -89,7 +79,6 @@ def update_post(id: int, updated_post: schemas.PostCreate, db: Session= Depends(
       
           
     except Exception as e:
-        conn.rollback()
         raise HTTPException(status_code= status.HTTP_500_INTERNAL_SERVER_ERROR, detail= f'Error found: {e}') 
     
     
