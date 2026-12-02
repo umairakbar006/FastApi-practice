@@ -8,5 +8,4 @@ class PostCreate (BaseModel):
     
 class Usercreate (BaseModel):
     email: EmailStr
-    id: int
-    created_at: datetime
+    password: str

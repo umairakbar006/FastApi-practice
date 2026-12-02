@@ -1,5 +1,4 @@
 from fastapi import  FastAPI, HTTPException, status, Response, Depends
-from random import randrange
 import psycopg2
 from psycopg2.extras import RealDictCursor
 import time 
@@ -105,3 +104,12 @@ def update_post(id: int, updated_post: schemas.PostCreate, db: Session= Depends(
         conn.rollback()
         raise HTTPException(status_code= status.HTTP_500_INTERNAL_SERVER_ERROR, detail= f'Error found: {e}') 
     
+    
+    
+@app.post("/users", status_code= status.HTTP_201_CREATED)
+def create_user(user: schemas.Usercreate,db: Session= Depends(get_db)):
+    created_user= models.User(**user.model_dump())
+    db.add(created_user)
+    db.commit()
+    db.refresh(created_user)
+    return created_user
