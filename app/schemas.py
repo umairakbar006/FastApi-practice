@@ -1,5 +1,4 @@
 from pydantic import BaseModel, EmailStr
-from datetime import datetime
 
 
 class PostCreate (BaseModel):
@@ -9,3 +8,8 @@ class PostCreate (BaseModel):
 class Usercreate (BaseModel):
     email: EmailStr
     password: str
+    
+class UserOut (BaseModel):
+    id: int
+    email: EmailStr
+    

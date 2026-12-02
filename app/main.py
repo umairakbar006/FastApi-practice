@@ -83,7 +83,7 @@ def update_post(id: int, updated_post: schemas.PostCreate, db: Session= Depends(
     
     
     
-@app.post("/users", status_code= status.HTTP_201_CREATED)
+@app.post("/users", status_code= status.HTTP_201_CREATED, response_model= schemas.UserOut)
 def create_user(user: schemas.Usercreate,db: Session= Depends(get_db)):
     created_user= models.User(**user.model_dump())
     db.add(created_user)
